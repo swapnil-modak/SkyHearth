@@ -1,0 +1,20 @@
+# Keep raw parametric CAD source files local (Option 1: publish .3mf only)
+cad/
+
+# Legacy 4-piece Ender 3 V2 prototype exports
+exports/
+
+# Large raw videos & unconverted camera files
+*.MOV
+*.mov
+*.mp4
+*.HEIC
+*.heic
+
+# OS / Python / Slicer junk
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+desktop.ini
+*.bak
