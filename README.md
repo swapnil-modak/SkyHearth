@@ -27,11 +27,14 @@ Designed parametrically in **Autodesk Fusion** (**19 printable parts**, **0 inte
 
 ## Repository Contents
 * **`exports_P1S/`** — Ready-to-slice, single-filament, manifold-verified `.3mf` files:
-  * `exports_P1S/SkyHearth_P1S_All_Parts.3mf` (all 19 printable bodies)
+  * `exports_P1S/SkyHearth_P1S_All_Parts.3mf` (all 19 core printable bodies)
   * `exports_P1S/Intake_Filter_Cartridge_2Part.3mf` (aligned 2-part intake mesh filter)
   * `exports_P1S/parts/` (all 19 individual `.3mf` parts)
+  * `exports_P1S/optional/Fan_Controller_Tray_50x70mm.3mf` *(optional)* — insulated standoff tray for a standard `50 × 70 mm` smart fan-controller perfboard
 * **`SkyHearth_Wall_Mounting_Template_1to1.pdf`** — Full-scale 1:1 2-page US Letter drywall template (print at `100%` / Actual Size)
-* **`scripts/make_wall_template.py`** — Python generator for the 1:1 wall mounting PDF template
+* **`scripts/`** — Utility scripts:
+  * `scripts/make_wall_template.py` — Python generator for the 1:1 wall mounting PDF template
+  * `scripts/skyhearth-fan.py` & `scripts/install-fan-controller.sh` *(optional)* — GPIO temperature-controlled `0 dBA` Noctua fan daemon for Orange Pi Zero 3W
 * **`images/`** — Completed build photos
 
 ---
@@ -46,7 +49,7 @@ Designed parametrically in **Autodesk Fusion** (**19 printable parts**, **0 inte
   * **15 × M3 × 8 mm screws** (`4×` JT Seam, `4×` VESA Base, `2×` Top Monitor Clamps *(max 8 mm!)*, `3×` Pi Cradle Arms *(max 8 mm!)*, `2×` Pi Retention Clip)
   * **5 × M3 × 10–12 mm Socket Head Cap Screws (SHCS)** (`3×` French Cleat + `2×` Bottom Snap Pegs)
   * **2 × M4 × 10 mm screws** (monitor 75 mm VESA holes through the `7.1 mm` spine pads)
-  * **4 × Noctua NF-A4x10 mounting screws**
+  * **4 × M3 × 16 mm bolts & nuts** for mounting the Noctua NF-A4x10 *(recommended over Noctua's coarse self-tapping screws, which can strip/split PETG edges)*
   * **Drywall anchors & screws** (`#6`/`#8`, `2–4×` for `French_Cleat_Wall` + `2×` for `Wall_Snap_Receiver_Left/Right`)
 
 ---
@@ -73,6 +76,26 @@ Designed parametrically in **Autodesk Fusion** (**19 printable parts**, **0 inte
 3. Mark the **1-gang vertical outlet box** (right half, safe range `3.5"–5.5"` right of center — plug the dual USB-C adapter into the **TOP** receptacle) and poke **one center pinhole** for the French Cleat (`X = 0`).
 4. Remove the paper, center the actual printed **`French_Cleat_Wall`** (`WALL UP` facing you) on that mark with a **bubble level**, mark & install 2–4 wall anchors/stud screws.
 5. **Bottom Snap Receivers (Zero-Error Install):** Clip both `Wall_Snap_Receiver` brackets onto the assembled frame's bottom pegs with double-sided tape on their backs, hang the frame on the French Cleat, and press the bottom corners gently to the wall to transfer exact anchor positions. Install the anchors, mount the slotted receivers lightly snug at the bottom of their vertical slots, verify zero upward lift in the cleat when snapped in, then tighten.
+
+---
+
+## Optional Upgrade: `0 dBA` Smart Temperature-Controlled Fan
+At constant `5 V` (`4500 RPM`), the Noctua NF-A4x10 keeps the Orange Pi cool (~`55 °C`) but can be faintly audible in a quiet kitchen. With four inexpensive parts on a standard `50 × 70 mm` (`5 × 7 cm`) perfboard, you can run it **completely OFF (`0 dBA`)** during cool idle and whisper-quiet (`~4.15 V`, safely inside Noctua's `4.0–5.5 V` spec) only when warm or during a gentle 90-second hourly air flush:
+
+* **Components:** `1 × 2N3904` NPN transistor (`E–B–C` flat face toward you, legs down), `1 × 1 kΩ` resistor (`R1`), `1 × 1N4001` flyback diode (`D1`), and `1 × 1N4001` series whisper-drop diode (`D2`, optional — drops `5.0 V → ~4.15 V` across the fan).
+* **Wiring (Orange Pi Zero 3W v1.2 40-pin header):**
+  * **Pin 4 (`+5V`)** → `D2` Anode → `D2` Cathode *(silver stripe)* → **Noctua Red (`+`)** + `D1` Cathode *(silver stripe)*
+  * **Noctua Black (`-`)** + `D1` Anode → **`2N3904` Collector** *(right leg)*
+  * **`2N3904` Emitter** *(left leg)* → **Pin 6 (`GND`)**
+  * **Pin 40 (`PB7` / `gpiochip0` line `39`)** → **`1 kΩ` (`R1`)** → **`2N3904` Base** *(middle leg)*
+* **Mounting the Perfboard (`exports_P1S/optional/Fan_Controller_Tray_50x70mm.3mf`):**
+  * Prints flat with zero supports (`54.4 × 74.4 × 5.2 mm` slim low-profile). Built-in `1.6 mm` corner standoff ledges keep all solder joints elevated safely off the `1.2 mm` insulating floor, with `28 mm` top/bottom header cutouts and side notches for a single retention zip-tie or rubber band.
+  * **Install:** Apply a few drops of **CA glue** along the flat `74.4 mm` right side wall of the tray and bond it directly to the `-X` side of `OrangePi_Cradle` (or stick the flat bottom face to the rear of the monitor with double-sided mounting tape, clear of the right-hand wall outlet).
+* **Install the Daemon on the Orange Pi:**
+  ```bash
+  sudo ./scripts/install-fan-controller.sh
+  ```
+  Defaults: **ON at `≥ 62 °C`**, **OFF at `≤ 53 °C`**, plus a **90-second gentle flush once per hour** (`journalctl -u skyhearth-fan -n 20` to inspect).
 
 ---
 
